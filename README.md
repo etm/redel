@@ -1,6 +1,6 @@
-# Redel
+# ReDel
 
-A **re**cursive **del**imiter parser for markup languages. It accepts any input: whatever
+A **Re**cursive **Del**imiter Parser for markup languages. It accepts any input: whatever
 it does not recognize is plain text.
 
 Redel started as the parser of Didaktiki, the wiki of CEWebS, and was extracted from there.
