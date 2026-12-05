@@ -41,12 +41,13 @@ module ReDel
     attr_reader :tree # a list which pretends to be a tree :-)
 
     class Pattern
-      attr_reader :type, :pstart, :pend, :bol
+      attr_reader :type, :pstart, :pend, :bol, :anchored
       def initialize(type, pstart, pend, bol=false)
         @type = type
         @pstart = pstart
         @pend = pend
         @bol = bol
+        @anchored = pend.source.match?(/(?<!\[)\^/)
       end
     end
 
@@ -115,6 +116,8 @@ module ReDel
     def gparse(text,grammar,position_in_markup=0,level=0) #{{{
       return if text.nil?
       s = StringScanner.new(text)
+      # patterns without an end after a position, so that it is only searched once
+      endless = Hash.new(text.bytesize+1)
       until s.eos?
         success = false
         grammar.each do |pat|
@@ -124,11 +127,17 @@ module ReDel
           ts  = s.scan(pat.pstart)
           te  = if s.eos?
             '' =~ pat.pend ? '' : nil
+          elsif (pat.bol && !bol) || s.pos >= endless[pat]
+            nil
           else
-            (pat.bol && !bol) ? nil : s.scan_until(pat.pend)
+            found = s.scan_until(pat.pend)
+            # ^ also matches at the current position, so it has to be searched every time
+            endless[pat] = s.pos if found.nil? && !pat.anchored
+            found
           end
 
-          if te.nil?
+          # a match that consumes nothing would be repeated forever
+          if te.nil? || s.pos == pos
             s.pos = pos
             next
           end
@@ -148,7 +157,9 @@ module ReDel
             success = true
             next
           end
-          gparse(inner,grammar('G' + pat.type),position_in_markup+pos+ts.bytesize,level+1)
+          # inner can be shorter than ti, e.g. without the spaces at the start
+          skipped = inner ? ti.byterindex(inner).to_i : 0
+          gparse(inner,grammar('G' + pat.type),position_in_markup+pos+ts.bytesize+skipped,level+1)
           @tree << CloseTag.new(pat.type,tpos,position_in_markup+s.pos,level)
           ot.close = @tree.length-1
           success = true

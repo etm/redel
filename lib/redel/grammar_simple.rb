@@ -4,6 +4,9 @@ require_relative 'xhtml'
 
 module ReDel
   class Simple < Grammar
+    # end of a link, its text can contain [brackets]
+    LINKEND = /\A(?>[^\[\]\n]+|\[[^\[\]\n]*\])*\K\]|\]/
+
     #### Patterns ####
     #### Name of pattern has to be the first parameter to pattern ####
     #### According to the names the methods are selected ####
@@ -25,9 +28,9 @@ module ReDel
     P_GLE         = Pattern.new("P_GLE",         /gle[ \t]*\{/,                              /^\}[ \t]*(\n|\z)/, true)
     P_EM          = Pattern.new("P_EM",          /''/,                                       /''/)
     P_LINK        = Pattern.new("P_LINK",        /\[\[/,                                     /\]\]/)
-    P_LINK_CEWEBS = Pattern.new("P_LINK_CEWEBS", /\[CEWebS:\/\/|\[cewebs:\/\//,              /\]/)
-    P_LINK_MAIL   = Pattern.new("P_LINK_MAIL",   /\[mailto:/,                                /\]/)
-    P_LINK_WEB    = Pattern.new("P_LINK_WEB",    /\[(http|https|ftp):\/\//,                  /\]/)
+    P_LINK_CEWEBS = Pattern.new("P_LINK_CEWEBS", /\[CEWebS:\/\/|\[cewebs:\/\//,              LINKEND)
+    P_LINK_MAIL   = Pattern.new("P_LINK_MAIL",   /\[mailto:/,                                LINKEND)
+    P_LINK_WEB    = Pattern.new("P_LINK_WEB",    /\[(http|https|ftp):\/\//,                  LINKEND)
     P_STRONG      = Pattern.new("P_STRONG",      /'''/,                                      /'''/)
     P_RAWHIDE     = Pattern.new("P_RAWHIDE",     /\/\*\*/,                                   /\*\*\/|\z/)
     P_RAW         = Pattern.new("P_RAW",         /\/\*/,                                     /\*\//)
@@ -106,7 +109,7 @@ module ReDel
     end
     def mP_LINK(ts,ti,te)
       comp = ti.split(/\|/,2)
-      t = comp[0].split(/#/,2)
+      t = comp[0].to_s.split(/#/,2)
       @tree.last.data = Array.new
       raise TagError if t[0].nil?
       @tree.last.data[0] = t[0]

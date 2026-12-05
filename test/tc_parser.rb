@@ -1,4 +1,5 @@
 require 'minitest/autorun'
+require 'timeout'
 require_relative '../lib/redel'
 
 class TestParser < Minitest::Test
@@ -57,6 +58,34 @@ class TestParser < Minitest::Test
 
   def test_simple
     assert_equal '<b>a</b> <i>b</i>', ReDel::Simple.parse("'''a''' ''b''").output(Text.new)
+  end
+
+  class Parts < ReDel::Grammar
+    P_PART = Pattern.new('P_PART', //, /(?=#)|\z/)
+    ROOT   = [ P_PART ]
+  end
+
+  def test_match_without_progress
+    assert_equal 'a#b', Timeout.timeout(5) { Parts.parse('a#b').output(Text.new) }
+  end
+
+  class Stripped < ReDel::Grammar
+    P_PART   = Pattern.new('P_PART', /</, />/)
+    P_STRONG = Pattern.new('P_STRONG', /\*/, /\*/)
+    ROOT     = [ P_PART ]
+    GP_PART  = [ P_STRONG ]
+    def mP_PART(ts,ti,te) ti.strip; end
+  end
+
+  def test_position_in_markup
+    strong = Stripped.parse('ü<  *a* >').tree.find { |e| e.is_a?(ReDel::CloseTag) && e.type == 'P_STRONG' }
+    assert_equal 'ü<  *a*'.bytesize, strong.position_in_markup
+  end
+
+  def test_link_with_brackets
+    link = lambda { |text| ReDel::Simple.parse(text).output(ReDel::HTML.new) }
+    assert_includes link.call('[http://a.b/c|d [e] f] g'), '<a href="http://a.b/c">d [e] f</a> g'
+    assert_includes link.call('[http://a.b/c|d [e] f'), '<a href="http://a.b/c">d [e</a> f'
   end
 
   def test_render
