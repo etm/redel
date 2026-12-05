@@ -3,7 +3,7 @@
 A **Re**cursive **Del**imiter Parser for markup languages. It accepts any input: whatever
 it does not recognize is plain text.
 
-Redel started as the parser of Didaktiki, the wiki of CEWebS, and was extracted from there.
+ReDel started as the parser of Didaktiki, the wiki of CEWebS, and was extracted from there.
 Some traces are left, e.g. `CEWebS://` links in the simple grammar.
 
 It contains a grammar for simple wiki texts (headings, lists, emphasis, links, code, ...), and
@@ -12,7 +12,7 @@ an output that creates HTML. The text has to be HTML-escaped (`&`, `<`, `>`, `"`
 ```ruby
 require 'redel'
 
-Redel::Simple.parse("some '''bold''' text").output(Redel::HTML.new)
+ReDel::Simple.parse("some '''bold''' text").output(ReDel::HTML.new)
 ```
 
 Formulas are shown as TeX without the gem `itextomml`. Plots need `gle` and ImageMagick.
@@ -22,7 +22,7 @@ Formulas are shown as TeX without the gem `itextomml`. Plots need `gle` and Imag
 ```ruby
 require 'redel'
 
-class Language < Redel::Grammar
+class Language < ReDel::Grammar
   P_STRONG = Pattern.new('P_STRONG', /\*/, /\*/)
   P_EM     = Pattern.new('P_EM', /_/, /_/)
 
@@ -30,7 +30,7 @@ class Language < Redel::Grammar
   GP_STRONG = [ P_EM ]
 end
 
-class Text < Redel::Output
+class Text < ReDel::Output
   def mOP_STRONG(data) '<b>'; end
   def mCP_STRONG(data) '</b>'; end
   def mOP_EM(data) '<i>'; end
@@ -57,15 +57,33 @@ Language.parse('some *bold _and italic_* text').output(Text.new)
 * `mP` + name is called by `prepare`, for everything that has to be known before the output
   starts: `Language.parse(text).prepare(output).output(output)`
 * Outputs with a method `render` get the whole tree instead.
-* For markup inherit from `Redel::Markup`, or from `Redel::HTML` in order to
+* For markup inherit from `ReDel::Markup`, or from `ReDel::HTML` in order to
   change or extend it. There is one method per pattern, which uses
   [markus](https://github.com/etm/markus) and yields for its content:
 
   ```ruby
-  class Mine < Redel::HTML
+  class Mine < ReDel::HTML
     def P_STRONG(data) b_(:class => 'mine') { yield }; end
   end
   ```
+
+## Why not a PEG parser?
+
+Robustness. Wiki texts are written by people, and contain mistakes. A PEG describes valid
+input: a text that does not match is a syntax error, unless the grammar has fallback rules
+for everything that can go wrong.
+
+ReDel needs no such rules. A start without an end is plain text, and as the end of a pattern
+is searched before its content is parsed, a mistake inside of a pattern can not break the
+pattern around it. With the language from above:
+
+```ruby
+Language.parse('*a _b* c_').output(Text.new)
+# => <b>a _b</b> c_
+```
+
+The price: the first end wins, even if it is part of a nested pattern. For languages where
+mistakes should be reported, e.g. programming languages, a PEG parser is the better choice.
 
 ## License
 

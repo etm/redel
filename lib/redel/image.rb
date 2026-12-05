@@ -1,7 +1,7 @@
 # Please see the LICENSE file for copyright and distribution information
 require 'open3'
 
-module Redel
+module ReDel
   # ImageMagick, without needing a native gem
   module Image
     # [width,height] or nil if it is not an image

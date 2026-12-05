@@ -2,7 +2,7 @@ require 'open-uri'
 require_relative 'parser'
 require_relative 'xhtml'
 
-module Redel
+module ReDel
   class Simple < Grammar
     #### Patterns ####
     #### Name of pattern has to be the first parameter to pattern ####

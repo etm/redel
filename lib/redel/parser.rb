@@ -1,7 +1,7 @@
 # Please see the LICENSE file for copyright and distribution information
 require 'strscan'
 
-module Redel
+module ReDel
   class OpenTag
     attr_reader :type, :level
     attr_accessor :data, :close

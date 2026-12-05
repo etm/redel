@@ -1,4 +1,4 @@
-module Redel; module XHTML
+module ReDel; module XHTML
   def unweb(string) XHTML::unweb(string) end
   def web(string) XHTML::web(string) end
   def amp(string) XHTML::amp(string) end

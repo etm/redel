@@ -2,7 +2,7 @@ require 'minitest/autorun'
 require_relative '../lib/redel'
 
 class TestHTML < Minitest::Test
-  def simple(text) Redel::Simple.parse(text).output(Redel::HTML.new); end
+  def simple(text) ReDel::Simple.parse(text).output(ReDel::HTML.new); end
 
   def test_inline
     assert_equal "<div><strong>a</strong> <em>b</em> &lt;c&gt; &#8594;&#160;</div>", simple("'''a''' ''b'' &lt;c&gt; -&gt;")

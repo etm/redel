@@ -2,7 +2,7 @@ require 'minitest/autorun'
 require_relative '../lib/redel'
 
 class TestParser < Minitest::Test
-  class Language < Redel::Grammar
+  class Language < ReDel::Grammar
     P_STRONG = Pattern.new('P_STRONG', /\*/, /\*/)
     P_EM     = Pattern.new('P_EM', /_/, /_/)
     P_LINE   = Pattern.new('P_LINE', /> /, /\n|\z/, true)
@@ -16,7 +16,7 @@ class TestParser < Minitest::Test
     end
   end
 
-  class Text < Redel::Output
+  class Text < ReDel::Output
     attr_reader :lines
     def mPP_LINE(data) (@lines ||= []) << data; end
     def mOP_LINE(data) "<p #{data}>"; end
@@ -56,7 +56,7 @@ class TestParser < Minitest::Test
   end
 
   def test_simple
-    assert_equal '<b>a</b> <i>b</i>', Redel::Simple.parse("'''a''' ''b''").output(Text.new)
+    assert_equal '<b>a</b> <i>b</i>', ReDel::Simple.parse("'''a''' ''b''").output(Text.new)
   end
 
   def test_render

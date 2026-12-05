@@ -2,7 +2,7 @@
 require 'markus'
 require 'cgi'
 
-module Redel
+module ReDel
   # Additions for classes that inherit from MarkUS.
   #
   # String parameters (div_ "text") are escaped by markus. Markup has to be returned

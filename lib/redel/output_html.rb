@@ -12,7 +12,7 @@ rescue LoadError
   # optional, formulas are shown as TeX source without it
 end
 
-module Redel
+module ReDel
   # Base for outputs that create markup.
   #
   # There is one method per pattern: P_X(data) or P_X(data,node). It yields, where the
