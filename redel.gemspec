@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name             = "redel"
-  s.version          = "3.1.2"
+  s.version          = "3.1.3"
   s.platform         = Gem::Platform::RUBY
   s.license          = "GPL-3.0-or-later"
   s.summary          = "Recursive delimiter parser for markup languages"
