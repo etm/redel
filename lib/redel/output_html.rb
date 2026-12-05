@@ -4,13 +4,7 @@ require 'tmpdir'
 require_relative 'parser'
 require_relative 'xhtml'
 require_relative 'image'
-require_relative 'helpers'
-
-begin
-  require 'itextomml'
-rescue LoadError
-  # optional, formulas are shown as TeX source without it
-end
+require 'markus'
 
 module ReDel
   # Base for outputs that create markup.
@@ -19,8 +13,6 @@ module ReDel
   # content of the pattern should be. Patterns without a method only consist of their
   # content. All texts are already escaped.
   class Markup < MarkUS
-    include Helpers
-
     def self::inherited(subclass) #{{{
       super
       subclass.template :tree do
@@ -142,7 +134,7 @@ module ReDel
         space_ if blank
         after(node,nil,1) if blank.to_i > 0 && node.level == 3
       end
-      blank.to_i.times { div_ { '&#160;' } }
+      blank.to_i.times { div_ { space_ } }
     end #}}}
     # after a paragraph, nil if there is nothing to separate it from
     def blank_lines(data,node) #{{{
@@ -204,15 +196,9 @@ module ReDel
 
     def P_FORMULA1(data) formula(data); end
     def P_FORMULA2(data,node) formula(data); end
+    # TeX with its delimiters ($...$ or \[...\]), rendered in the browser (Temml), readable without it
     def formula(tex) #{{{
-      if defined?(Itex2MML)
-        mathml = Itex2MML::Parser.new.filter(tex.gsub(/\\_/,"\\text{_}")) rescue nil
-      end
-      if mathml
-        span_ { mathml }
-      else
-        span_(:class => 'monospace') { XHTML::web(tex) }
-      end
+      span_(:class => 'formula monospace') { XHTML::web(tex) }
     end #}}}
 
     def P_GLE(data) #{{{
@@ -222,7 +208,7 @@ module ReDel
         File.binread(name)
       end
       width, height = Image::size(png)
-      title = h(data[/title[ \t]+["']([^"']+)["']/,1])
+      title = h_!(data[/title[ \t]+["']([^"']+)["']/,1])
       img_ :src => "data:image/png;base64,#{[png].pack('m0')}", :width => width, :height => height, :alt => title, :title => title
     rescue SystemCallError => e
       puts e.message # gle not installed, or an error in the plot

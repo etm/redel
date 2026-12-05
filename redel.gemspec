@@ -18,5 +18,5 @@ Gem::Specification.new do |s|
   s.email            = 'juergen.mangler@gmail.com'
   s.homepage         = 'https://github.com/etm/redel'
 
-  s.add_runtime_dependency 'markus', '~> 4.0'
+  s.add_runtime_dependency 'markus', '~> 4.1'
 end
